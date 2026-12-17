@@ -161,7 +161,7 @@ p, ul, ol { margin: 0 0 1em; }
   color: var(--ink);
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1180px) {
   .menu-btn { display: block; }
   .nav {
     display: none;

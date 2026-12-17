@@ -36,6 +36,7 @@
       ["Committee", "committee.html"],
       ["Volunteer", "volunteer.html"],
     ] },
+    { title: "Sponsors", href: "sponsors.html" },
   ];
 
   const here = location.pathname.split("/").pop() || "index.html";
