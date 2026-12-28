@@ -4,40 +4,58 @@
   const SITE = {
     shortName: "AEIC 2027",
     fullName: "Australasian Environmental Isotope Community Conference",
-    dates: "2-4 November 2027",
+    dates: "1-5 November 2027",
     venue: "Auckland University of Technology, Auckland",
+    // CUSTOMISE: set to true once LilRegie registration is live.
+    // While false, Register buttons are hidden.
+    registrationOpen: false,
     // CUSTOMISE: your LilRegie event registration page (must be https).
     registerUrl: "https://www.lilregie.com/",
     // CUSTOMISE: the conference contact email address.
     email: "info@example.org",
   };
 
+  // ready: true shows a page in the menu, the footer and the home
+  // page links. Leave it false while the page is still a placeholder.
+  // A group (e.g. Attendance) only appears once one page in it is ready.
   const NAV = [
-    { title: "Home", href: "index.html" },
+    { title: "Home", href: "index.html", ready: true },
     { title: "Attendance", items: [
-      ["Accommodation", "accommodation.html"],
-      ["Explore Auckland", "explore-auckland.html"],
-      ["Travel information", "travel.html"],
-      ["Venue", "venue.html"],
-      ["Financial support", "financial-support.html"],
-      ["Code of conduct", "code-of-conduct.html"],
+      ["Accommodation", "accommodation.html", false],
+      ["Explore Auckland", "explore-auckland.html", false],
+      ["Travel information", "travel.html", false],
+      ["Venue", "venue.html", false],
+      ["Financial support", "financial-support.html", false],
+      ["Code of conduct", "code-of-conduct.html", false],
     ] },
     { title: "Programme", items: [
-      ["Important dates", "important-dates.html"],
-      ["Conference schedule and abstracts", "schedule.html"],
-      ["Keynote speakers", "keynotes.html"],
-      ["Awards", "awards.html"],
-      ["Banquet", "banquet.html"],
-      ["Field trips", "field-trips.html"],
+      ["Important dates", "important-dates.html", false],
+      ["Conference schedule and abstracts", "schedule.html", false],
+      ["Keynote speakers", "keynotes.html", false],
+      ["Awards", "awards.html", false],
+      ["Banquet", "banquet.html", false],
+      ["Field trips", "field-trips.html", false],
     ] },
-    { title: "Workshops", href: "workshops.html" },
-    { title: "Townhall", href: "townhall.html" },
+    { title: "Workshops", href: "workshops.html", ready: false },
+    { title: "Townhall", href: "townhall.html", ready: false },
     { title: "Organizers", items: [
-      ["Committee", "committee.html"],
-      ["Volunteer", "volunteer.html"],
+      ["Committee", "committee.html", false],
+      ["Volunteer", "volunteer.html", false],
     ] },
-    { title: "Sponsors", href: "sponsors.html" },
+    { title: "Sponsors", href: "sponsors.html", ready: true },
   ];
+
+  // Pages that are switched on (used to hide links to the others).
+  const live = new Set(SITE.registrationOpen ? ["register.html"] : []);
+  NAV.forEach(n => {
+    if (n.ready) live.add(n.href);
+    (n.items || []).forEach(([, h, r]) => r && live.add(h));
+  });
+  const menu = NAV
+    .map(n => n.items
+      ? { ...n, items: n.items.filter(([, , r]) => r) }
+      : n)
+    .filter(n => (n.items ? n.items.length : n.ready));
 
   const here = location.pathname.split("/").pop() || "index.html";
   const esc = s => String(s).replace(/[&<>"']/g,
@@ -45,13 +63,15 @@
   const cur = href => (href === here ? ' aria-current="page"' : "");
   const link = (t, h) => `<a href="${h}"${cur(h)}>${esc(t)}</a>`;
 
-  const navHtml = NAV.map((n, i) => {
+  const navHtml = menu.map((n, i) => {
     if (!n.items) return `<li>${link(n.title, n.href)}</li>`;
     const subs = n.items.map(([t, h]) => `<li>${link(t, h)}</li>`);
     return `<li><button type="button" aria-expanded="false"
       aria-controls="sub${i}">${esc(n.title)}</button>
       <ul class="sub" id="sub${i}">${subs.join("")}</ul></li>`;
   }).join("");
+  const regHtml = SITE.registrationOpen
+    ? `<li class="cta">${link("Register", "register.html")}</li>` : "";
 
   const head = document.getElementById("site-header");
   if (head) head.outerHTML = `
@@ -64,11 +84,11 @@
       <button class="menu-btn" type="button" aria-expanded="false"
         aria-controls="nav">Menu</button>
       <nav class="nav" id="nav" aria-label="Main"><ul>${navHtml}
-        <li class="cta">${link("Register", "register.html")}</li>
+        ${regHtml}
       </ul></nav>
     </div></header>`;
 
-  const footCols = NAV.filter(n => n.items).map(n => `<div>
+  const footCols = menu.filter(n => n.items).map(n => `<div>
     <h3>${esc(n.title)}</h3><ul>${n.items.map(([t, h]) =>
       `<li><a href="${h}">${esc(t)}</a></li>`).join("")}</ul></div>`);
 
@@ -86,6 +106,18 @@
       <p class="base">&copy; ${new Date().getFullYear()}
         ${esc(SITE.fullName)}</p>
     </div></footer>`;
+
+  // Hide anything marked data-needs="page.html" until that page is
+  // ready, e.g. home page cards that link to unfinished pages.
+  document.querySelectorAll("[data-needs]").forEach(el => {
+    if (!live.has(el.dataset.needs)) el.hidden = true;
+  });
+  // A section marked needs-any hides when all its links are hidden.
+  document.querySelectorAll(".needs-any").forEach(sec => {
+    if (!sec.querySelector("[data-needs]:not([hidden])")) {
+      sec.hidden = true;
+    }
+  });
 
   // Every element marked data-register links to the LilRegie page.
   document.querySelectorAll("[data-register]").forEach(a => {

@@ -14,9 +14,18 @@ Pages).
 | `workshops.html`, `townhall.html` | Top-level pages |
 | `committee.html`, `volunteer.html` | Organizers pages |
 | `register.html` | Register page (links out to LilRegie) |
+| `sponsors.html` | Sponsors and sponsorship packages |
 | `assets/js/site.js` | Shared header, menu, footer and settings |
 | `assets/css/style.css` | All styling and the colour palette |
-| `assets/img/` | Banner, logo (cropped from banner), favicon |
+| `assets/img/` | Banner, logo, favicon |
+| `assets/img/sponsors/` | Sponsor logos |
+
+## Switching pages on
+
+Unfinished pages stay in the repository but are hidden from the menu,
+the footer and the home page. To switch one on, set its `ready` flag
+to `true` in the `NAV` list in `assets/js/site.js`. To show the
+Register buttons, set `SITE.registrationOpen` to `true`.
 
 ## Customise before launch
 
@@ -32,8 +41,9 @@ Pages).
    an existing page.
 5. **Colours**: the palette is at the top of `assets/css/style.css`
    (`--navy`, `--green`, `--blue`, `--teal`).
-6. **Logo**: replace `assets/img/logo.png` and `favicon.png` with
-   the original logo files if you have them (sharper than the crop).
+6. **Sponsors**: logos and tiers are in `sponsors.html` and in the
+   "Our sponsors" section of `index.html`. Add logo files to
+   `assets/img/sponsors/`.
 
 ## Publish on GitHub Pages (recommended)
 
