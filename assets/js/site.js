@@ -11,8 +11,8 @@
     registrationOpen: false,
     // CUSTOMISE: your LilRegie event registration page (must be https).
     registerUrl: "https://www.lilregie.com/",
-    // CUSTOMISE: the conference contact email address.
-    email: "info@example.org",
+    // The conference contact email address (shown in the footer).
+    email: "amandine.sabadel@aut.ac.nz",
   };
 
   // ready: true shows a page in the menu, the footer and the home
